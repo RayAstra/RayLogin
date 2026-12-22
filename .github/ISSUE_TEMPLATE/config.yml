@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://rayastra.github.io/RayLogin/
+    about: Read setup guides, supported versions, commands, and configuration highlights.
+  - name: Discussions
+    url: https://github.com/RayAstra/RayLogin/discussions
+    about: Ask general questions, share configs, or chat with other server owners.
+  - name: Report a Security Vulnerability
+    url: https://github.com/RayAstra/RayLogin/security/advisories/new
+    about: Please report security issues privately — never in public issues.

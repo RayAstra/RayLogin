@@ -1,0 +1,55 @@
+name: Bug Report
+description: Report a reproducible bug in RayLogin (do not post security exploits or secrets).
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Please redact passwords, `.secret.key`, database credentials, and player IPs before submitting. For security bypasses, use private Security Advisories instead.
+  - type: input
+    id: version
+    attributes:
+      label: RayLogin Version
+      placeholder: "e.g. 1.1"
+    validations:
+      required: true
+  - type: input
+    id: server
+    attributes:
+      label: Server Software & Minecraft Version
+      placeholder: "e.g. Paper 26.3 #277 or Folia 1.21.11 #14"
+    validations:
+      required: true
+  - type: input
+    id: java
+    attributes:
+      label: Java Version
+      placeholder: "e.g. Java 21 or Java 25"
+    validations:
+      required: true
+  - type: input
+    id: deps
+    attributes:
+      label: Optional Plugins Installed
+      placeholder: "e.g. ProtocolLib 5.4.0, PlaceholderAPI 2.12.3, Floodgate"
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs Actual Behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error Reference Code & Log Excerpt
+      placeholder: "Include any ERR-XXXX code and matching console lines."
+      render: text

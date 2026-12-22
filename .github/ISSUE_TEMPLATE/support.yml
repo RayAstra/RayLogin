@@ -1,0 +1,22 @@
+name: Support Request
+description: Get help configuring or troubleshooting RayLogin.
+title: "[Support] "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: Check https://rayastra.github.io/RayLogin/ first. Never share passwords, `.secret.key`, or database credentials.
+  - type: input
+    id: environment
+    attributes:
+      label: RayLogin, Server & Java Version
+      placeholder: "e.g. RayLogin 1.1 on Paper 26.3, Java 25"
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: Question / Issue
+      description: Explain what you are trying to set up and what happened.
+    validations:
+      required: true

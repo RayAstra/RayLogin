@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RayLogin - Authentication &amp; 2FA for Minecraft</title>
+  <meta name="description" content="Authentication, TOTP 2FA, session protection, SQLite and MySQL/MariaDB storage, admin and player GUIs, and multi-language prompts for Paper and Folia 1.21-26.4.1." />
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #121620;
+      --surface-2: #171c28;
+      --border: #232a3a;
+      --text: #e6ebf2;
+      --muted: #98a2b3;
+      --accent: #3fa7ff;
+      --accent-2: #5ef0c7;
+      --accent-soft: rgba(63, 167, 255, 0.14);
+      --ok: #3fb950;
+      --ok-soft: rgba(63, 185, 80, 0.12);
+      --radius: 10px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: radial-gradient(900px 420px at 50% -80px, rgba(94, 240, 199, 0.12), transparent 65%), var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: #7cc4ff; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 14, 20, 0.85);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 14px;
+    }
+
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+
+    .hero {
+      padding: 72px 0 48px;
+      text-align: left;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .badge {
+      font-size: 12px;
+      font-family: var(--mono);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+    }
+
+    .badge.ok {
+      border-color: rgba(63, 185, 80, 0.35);
+      background: var(--ok-soft);
+      color: #6ee787;
+    }
+
+    .badge.accent {
+      border-color: rgba(63, 167, 255, 0.4);
+      background: var(--accent-soft);
+      color: #9dd4ff;
+    }
+
+    h1 {
+      font-size: clamp(32px, 5vw, 52px);
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      margin: 0 0 16px;
+    }
+
+    .subtitle {
+      font-size: 18px;
+      color: var(--muted);
+      max-width: 700px;
+      margin: 0 0 28px;
+    }
+
+    .cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-2);
+      border-color: #364159;
+      text-decoration: none;
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #08111c;
+    }
+
+    .btn.primary:hover {
+      background: #61b8ff;
+      border-color: #61b8ff;
+    }
+
+    section {
+      padding: 36px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    h2 {
+      font-size: 22px;
+      letter-spacing: -0.015em;
+      margin: 0 0 8px;
+    }
+
+    .section-lead {
+      color: var(--muted);
+      font-size: 15px;
+      margin: 0 0 22px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .card h3 {
+      margin: 0 0 6px;
+      font-size: 15px;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: var(--surface-2);
+    }
+
+    code {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: #c8f2e8;
+    }
+
+    pre {
+      margin: 0;
+      padding: 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: #0e121a;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.55;
+      color: #dbe3f0;
+    }
+
+    ol.steps {
+      margin: 0 0 18px;
+      padding-left: 20px;
+      color: var(--muted);
+      font-size: 14.5px;
+    }
+
+    ol.steps li { margin-bottom: 8px; }
+    ol.steps strong { color: var(--text); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 42px;
+      color: var(--muted);
+      font-size: 13px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .nav-links a.hide-sm { display: none; }
+      .hero { padding-top: 48px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="#">
+        <span class="brand-dot" aria-hidden="true"></span>
+        RayLogin
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a class="hide-sm" href="#features">Features</a>
+        <a class="hide-sm" href="#versions">Versions</a>
+        <a class="hide-sm" href="#commands">Commands</a>
+        <a class="hide-sm" href="#install">Setup</a>
+        <a href="https://github.com/RayAstra/RayLogin/issues">Issues</a>
+        <a href="https://github.com/RayAstra/RayLogin">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="hero">
+      <div class="badges">
+        <span class="badge accent">v1.1 (Beta)</span>
+        <span class="badge ok">Paper &amp; Folia</span>
+        <span class="badge">Minecraft 1.21 - 26.4.1</span>
+        <span class="badge">Java 21 / 25</span>
+      </div>
+      <h1>Secure authentication and 2FA built for modern Minecraft servers.</h1>
+      <p class="subtitle">
+        Protect offline-mode and hybrid servers with BCrypt or PBKDF2 hashing, optional TOTP two-factor authentication,
+        strict pre-login lockdown, SQLite or MySQL/MariaDB storage, and clean player and staff menus.
+      </p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/RayAstra/RayLogin/releases">Releases</a>
+        <a class="btn" href="https://github.com/RayAstra/RayLogin/issues/new/choose">Report a Bug</a>
+        <a class="btn" href="https://github.com/RayAstra/RayLogin/discussions">Discussions</a>
+        <a class="btn" href="#install">Setup Guide</a>
+      </div>
+    </div>
+
+    <section id="features">
+      <h2>Features</h2>
+      <p class="section-lead">Complete account protection with sensible defaults and zero required external dependencies.</p>
+      <div class="grid">
+        <div class="card">
+          <h3>Modern Hashing &amp; Policy</h3>
+          <p>Supports BCrypt (compatible with existing accounts) and pure-JDK <code>PBKDF2_SHA512</code> with automatic rehash on login, UTF-8 byte checks, and optional strength rules.</p>
+        </div>
+        <div class="card">
+          <h3>TOTP Two-Factor Auth</h3>
+          <p>Optional RFC 6238 6-digit 2FA via <code>/2fa</code> with encrypted secrets, replay protection, and single-use backup recovery codes.</p>
+        </div>
+        <div class="card">
+          <h3>Pre-Login Lockdown</h3>
+          <p>Blocks movement, portals, chat, unapproved commands, tab leaks, interactions, drops, pickups, swaps, damage, hunger, air loss, vehicles, beds, and projectiles until verified.</p>
+        </div>
+        <div class="card">
+          <h3>Brute-Force &amp; Spoof Defenses</h3>
+          <p>Cross-reconnect attempt tracking, progressive cooldowns, persistent IP lockouts, offline-mode case-mismatch blocking, optional IP account caps, and staff alerts.</p>
+        </div>
+        <div class="card">
+          <h3>Player &amp; Admin Menus</h3>
+          <p>Personal security center (<code>/account</code>) and paginated admin panel (<code>/raylogin gui</code>) with account actions, lockouts, audit logs, and config reload.</p>
+        </div>
+        <div class="card">
+          <h3>Flexible Storage</h3>
+          <p>Pooled SQLite by default with WAL mode and automatic pre-migration backups, plus optional MySQL and MariaDB support.</p>
+        </div>
+        <div class="card">
+          <h3>Native Dialogs &amp; Multi-Lang</h3>
+          <p>Clickable chat prompts, BossBar/ActionBar/title countdowns, English and Spanish language packs, and optional native dialogs on Paper <code>1.21.7+</code> and <code>26.x</code>.</p>
+        </div>
+        <div class="card">
+          <h3>Soft Integrations</h3>
+          <p>Auto-detects ProtocolLib (command packet privacy), PlaceholderAPI (13 safe placeholders), and Floodgate/Geyser Bedrock players. Works standalone without them.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="versions">
+      <h2>Supported Versions</h2>
+      <p class="section-lead">Single universal JAR verified across Paper 1.21 through 26.4.1 and Folia 1.21.11 / 26.3.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Minecraft Version</th>
+              <th>Java Required</th>
+              <th>Paper</th>
+              <th>Folia</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>1.21</code>, <code>1.21.1</code>, <code>1.21.3</code> &ndash; <code>1.21.6</code></td>
+              <td>Java 21</td>
+              <td>Verified</td>
+              <td>Manual</td>
+              <td>Clickable chat prompts (<code>1.21.2</code> skipped by PaperMC)</td>
+            </tr>
+            <tr>
+              <td><code>1.21.7</code> &ndash; <code>1.21.11</code></td>
+              <td>Java 21</td>
+              <td>Verified</td>
+              <td>Verified on <code>1.21.11</code></td>
+              <td>Optional native Dialog API available (<code>auth.dialog.enabled</code>)</td>
+            </tr>
+            <tr>
+              <td><code>26.1.1</code>, <code>26.1.2</code>, <code>26.2</code>, <code>26.3</code>, <code>26.4</code>, <code>26.4.1</code></td>
+              <td>Java 25</td>
+              <td>Verified</td>
+              <td>Verified on <code>26.3</code></td>
+              <td><code>26.3</code> is latest stable Paper; native Dialog API available</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="commands">
+      <h2>Commands &amp; Permissions</h2>
+      <p class="section-lead">Granular permission nodes under <code>raylogin.admin.*</code> keep staff access tight and tab completion clean.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Command</th>
+              <th>Aliases</th>
+              <th>Description</th>
+              <th>Permission</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>/register &lt;password&gt; [confirm]</code></td>
+              <td><code>/reg</code></td>
+              <td>Register a new account</td>
+              <td>Everyone</td>
+            </tr>
+            <tr>
+              <td><code>/login &lt;password&gt;</code></td>
+              <td><code>/l</code>, <code>/log</code></td>
+              <td>Log in to your account</td>
+              <td>Everyone</td>
+            </tr>
+            <tr>
+              <td><code>/changepassword &lt;old&gt; &lt;new&gt;</code></td>
+              <td><code>/cp</code>, <code>/passwd</code></td>
+              <td>Update your password</td>
+              <td>Authenticated</td>
+            </tr>
+            <tr>
+              <td><code>/logout</code></td>
+              <td>&mdash;</td>
+              <td>End your session and re-lock immediately</td>
+              <td>Authenticated</td>
+            </tr>
+            <tr>
+              <td><code>/premium &lt;on|off|status&gt;</code></td>
+              <td>&mdash;</td>
+              <td>Toggle trusted-session auto-login</td>
+              <td>Authenticated</td>
+            </tr>
+            <tr>
+              <td><code>/templogin &lt;code&gt;</code></td>
+              <td><code>/tlogin</code></td>
+              <td>Use a one-time emergency code</td>
+              <td>Everyone</td>
+            </tr>
+            <tr>
+              <td><code>/2fa &lt;setup|confirm|disable|status|recovery&gt;</code></td>
+              <td><code>/totp</code></td>
+              <td>Configure or verify TOTP two-factor auth</td>
+              <td>Authenticated / 2FA</td>
+            </tr>
+            <tr>
+              <td><code>/account</code></td>
+              <td><code>/security</code></td>
+              <td>Open your personal security center GUI</td>
+              <td><code>raylogin.account</code> (<code>true</code>)</td>
+            </tr>
+            <tr>
+              <td><code>/raylogin &lt;subcommand&gt;</code></td>
+              <td><code>/rl</code>, <code>/rlogin</code></td>
+              <td><code>help</code>, <code>status</code>, <code>gui</code>, <code>reload</code>, <code>info</code>, <code>changepass</code>, <code>forcelogin</code>, <code>unregister</code>, <code>unlock</code>, <code>reset2fa</code>, <code>suspicious</code>, <code>emergencypass</code>, <code>audit</code>, <code>accounts</code>, <code>purge</code>, <code>export</code>, <code>spawn</code></td>
+              <td><code>raylogin.admin.*</code> (<code>op</code>)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="install">
+      <h2>Quick Setup</h2>
+      <ol class="steps">
+        <li><strong>Stop your server</strong> and drop <code>RayLogin-1.1+mc1.21-26.4.1.jar</code> into <code>plugins/</code>.</li>
+        <li><strong>Start the server</strong> to generate <code>config.yml</code>, language files, and the SQLite database.</li>
+        <li><strong>Optional:</strong> Configure spawns with <code>/raylogin spawn set &lt;auth|register|login|firstjoin&gt;</code> and verify status via <code>/raylogin status</code>.</li>
+        <li><strong>Upgrading from 1.0.3?</strong> Back up <code>plugins/RayLogin/</code> first. Existing configs, messages, and BCrypt passwords migrate automatically.</li>
+      </ol>
+      <pre><code>database:
+  type: sqlite          # sqlite, mysql, or mariadb
+language: en            # en, es, or legacy
+security:
+  password:
+    algorithm: BCRYPT   # BCRYPT or PBKDF2_SHA512
+  two-factor:
+    enabled: true
+auth:
+  dialog:
+    enabled: false      # true enables native Paper 1.21.7+ / 26.x dialogs
+spawns:
+  restore-last-location: true</code></pre>
+    </section>
+
+    <section id="placeholders">
+      <h2>PlaceholderAPI</h2>
+      <p class="section-lead">When PlaceholderAPI is installed, RayLogin registers 13 safe placeholders (no hashes, 2FA secrets, or other players' IPs).</p>
+      <div class="grid">
+        <div class="card">
+          <h3>Player State</h3>
+          <p><code>%raylogin_authenticated%</code>, <code>%raylogin_registered%</code>, <code>%raylogin_status%</code>, <code>%raylogin_premium%</code>, <code>%raylogin_2fa%</code></p>
+        </div>
+        <div class="card">
+          <h3>Session &amp; History</h3>
+          <p><code>%raylogin_login_count%</code>, <code>%raylogin_last_login%</code>, <code>%raylogin_session_remaining%</code></p>
+        </div>
+        <div class="card">
+          <h3>Server Totals</h3>
+          <p><code>%raylogin_total_accounts%</code>, <code>%raylogin_online_authenticated%</code>, <code>%raylogin_online_pending%</code>, <code>%raylogin_active_lockouts%</code>, <code>%raylogin_version%</code></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <div>Copyright &copy; 2026 Ray (RayAstra). All Rights Reserved.</div>
+    <div>
+      <a href="https://github.com/RayAstra/RayLogin">GitHub</a> &middot;
+      <a href="https://github.com/RayAstra/RayLogin/issues">Issues</a> &middot;
+      <a href="https://github.com/RayAstra/RayLogin/discussions">Discussions</a> &middot;
+      <a href="https://github.com/RayAstra/RayLogin/blob/main/SECURITY.md">Security</a>
+    </div>
+  </footer>
+</body>
+</html>
