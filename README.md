@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/banner.png" alt="RayLogin banner" width="100%" />
+</p>
+
 # RayLogin
 
 Authentication, TOTP two-factor authentication, session protection, and administration tools for offline-mode and hybrid Minecraft servers running **Paper** or **Folia** (`1.21` – `26.4.1`).

@@ -5,17 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RayLogin - Authentication &amp; 2FA for Minecraft</title>
   <meta name="description" content="Authentication, TOTP 2FA, session protection, SQLite and MySQL/MariaDB storage, admin and player GUIs, and multi-language prompts for Paper and Folia 1.21-26.4.1." />
+  <link rel="icon" type="image/png" href="assets/icon.png" />
+  <link rel="apple-touch-icon" href="assets/icon.png" />
+  <meta property="og:title" content="RayLogin - Authentication &amp; 2FA for Minecraft" />
+  <meta property="og:description" content="Protect offline-mode and hybrid servers with BCrypt or PBKDF2 hashing, TOTP 2FA, strict pre-login lockdown, and clean player and staff menus." />
+  <meta property="og:image" content="https://rayastra.github.io/RayLogin/assets/banner.png" />
+  <meta name="twitter:card" content="summary_large_image" />
   <style>
     :root {
-      --bg: #0b0e14;
-      --surface: #121620;
-      --surface-2: #171c28;
-      --border: #232a3a;
-      --text: #e6ebf2;
-      --muted: #98a2b3;
-      --accent: #3fa7ff;
-      --accent-2: #5ef0c7;
-      --accent-soft: rgba(63, 167, 255, 0.14);
+      --bg: #0f1012;
+      --surface: #15171b;
+      --surface-2: #1c1f25;
+      --border: #282b33;
+      --text: #eceef2;
+      --muted: #a1a6b2;
+      --accent: #e5a544;
+      --accent-2: #f2c36b;
+      --accent-soft: rgba(229, 165, 68, 0.14);
       --ok: #3fb950;
       --ok-soft: rgba(63, 185, 80, 0.12);
       --radius: 10px;
@@ -28,13 +34,13 @@
     body {
       margin: 0;
       font-family: var(--sans);
-      background: radial-gradient(900px 420px at 50% -80px, rgba(94, 240, 199, 0.12), transparent 65%), var(--bg);
+      background: radial-gradient(900px 420px at 50% -80px, rgba(229, 165, 68, 0.12), transparent 65%), var(--bg);
       color: var(--text);
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
     }
 
-    a { color: #7cc4ff; text-decoration: none; }
+    a { color: #f0bc68; text-decoration: none; }
     a:hover { text-decoration: underline; }
 
     .wrap {
@@ -70,12 +76,30 @@
       text-decoration: none;
     }
 
-    .brand-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--accent-2), var(--accent));
-      box-shadow: 0 0 0 4px var(--accent-soft);
+    .brand-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      display: block;
+      object-fit: cover;
+    }
+
+    .hero-banner {
+      margin: 0 0 28px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      background: #121212;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+    }
+
+    .hero-banner img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
     }
 
     .nav-links {
@@ -89,7 +113,7 @@
     .nav-links a:hover { color: var(--text); text-decoration: none; }
 
     .hero {
-      padding: 72px 0 48px;
+      padding: 36px 0 48px;
       text-align: left;
     }
 
@@ -117,9 +141,9 @@
     }
 
     .badge.accent {
-      border-color: rgba(63, 167, 255, 0.4);
+      border-color: rgba(229, 165, 68, 0.4);
       background: var(--accent-soft);
-      color: #9dd4ff;
+      color: #f4ca7d;
     }
 
     h1 {
@@ -165,12 +189,12 @@
     .btn.primary {
       background: var(--accent);
       border-color: var(--accent);
-      color: #08111c;
+      color: #141008;
     }
 
     .btn.primary:hover {
-      background: #61b8ff;
-      border-color: #61b8ff;
+      background: #f0b85c;
+      border-color: #f0b85c;
     }
 
     section {
@@ -250,7 +274,7 @@
       background: rgba(255, 255, 255, 0.06);
       padding: 2px 6px;
       border-radius: 5px;
-      color: #c8f2e8;
+      color: #f4d394;
     }
 
     pre {
@@ -297,7 +321,7 @@
   <header>
     <div class="wrap nav">
       <a class="brand" href="#">
-        <span class="brand-dot" aria-hidden="true"></span>
+        <img class="brand-logo" src="assets/icon.png" alt="RayLogin logo" width="28" height="28" />
         RayLogin
       </a>
       <nav class="nav-links" aria-label="Primary">
@@ -313,6 +337,9 @@
 
   <main class="wrap">
     <div class="hero">
+      <div class="hero-banner">
+        <img src="assets/banner.png" alt="RayLogin banner — Secure login, session management, and password protection" width="1920" height="1080" />
+      </div>
       <div class="badges">
         <span class="badge accent">v1.1 (Beta)</span>
         <span class="badge ok">Paper &amp; Folia</span>
